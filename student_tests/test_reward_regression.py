@@ -16,6 +16,13 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": "Ký tự vô hình U+200B bám ngay sau số ở dòng cuối.",
+    "text": "Tính được 7 + 5.\nĐáp số: 12\u200b",
+    "answer": "12",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
@@ -25,15 +32,13 @@ CASES = [
     ("Đáp số: +12", "12", False),
     ("Đáp số: -0", "0", False),
     ("Đáp số: 12\nDừng lại.", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        pytest.fail("Cần ít nhất 8 ca âm khác nhau.")
+    assert len(set(CASES)) >= 8
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
